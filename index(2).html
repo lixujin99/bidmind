@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#007f72">
+<title>BidMind · 招投标全流程辅助工作流</title>
+<style>
+*{box-sizing:border-box}
+:root{--g:#007f71;--ink:#152f33;--mute:#637b80;--line:#bddad4;--unit:clamp(7.45px,min(1.08vh,.79vw),12.5px);--px:clamp(14px,1.34vw,26px);--gap:clamp(15px,1.58vw,34px);--fs:clamp(14px,1.11vw,20px);font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;color:var(--ink);background:#f3f9f8}
+body{min-width:1024px;margin:0;background:radial-gradient(1.15px 1.15px at 1px 1px,#cdE3df 90%,transparent) 0 0/21px 21px,#f3f9f8;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .17s,color .17s,border-color .17s,box-shadow .17s,opacity .22s}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2ab9a5;outline-offset:3px}
+svg{display:block;width:1.25em;height:1.25em;flex-shrink:0}
+i{display:inline-flex}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+.wrap{width:94.6%;max-width:1820px;margin:auto}
+.top{background:#fff;border-bottom:1px solid #d6e6e3;box-shadow:0 1px 6px #004e4106}
+.top .wrap,nav,.brand,.tools,.stats,.legend,.stats span,.legend span,h2,.role,.modalHead,.bar,.dockText,.actions,.line{display:flex;align-items:center}
+.top .wrap{height:calc(7.6 * var(--unit));min-height:62px}
+.brand{font:bold clamp(24px,1.96vw,36px)/1 Arial,sans-serif;letter-spacing:-1px;gap:11px;color:#006e62}
+.logo{background:linear-gradient(135deg,#00a68c,#007466);width:1.42em;height:1.42em;border-radius:28%;color:white;display:grid;place-items:center;box-shadow:0 3px 6px #0087771c}
+.logo svg{width:1.03em;height:1.03em;stroke-width:2}
+h1{font-size:clamp(18px,1.43vw,27px);font-weight:650;padding-left:1.5vw;margin-left:1.5vw;border-left:1px solid #cededb;letter-spacing:.015em}
+nav{margin-left:auto;gap:clamp(14px,1.6vw,33px);font-size:clamp(14px,.98vw,17px)}
+.primary,.secondary,.square{border-radius:8px;min-height:38px;padding:0 17px;white-space:nowrap;font-weight:600}
+.primary{color:white;background:var(--g);box-shadow:0 2px 4px #00604d22}
+.primary:hover{background:#006659}
+.primary svg{width:1.12em}
+nav .primary{min-height:clamp(37px,4.5vh,46px);padding-inline:1.3em}
+.secondary,.square{border:1px solid #cddfdb;background:white;color:#355b58}
+.quiet{color:#486461;min-height:36px;font-weight:500}
+.quiet:hover,.legend button:hover{color:var(--g)}
+.square{padding:0;min-height:0;width:33px;height:33px;flex-shrink:0}
+.square:hover,.secondary:hover{background:#edfaf5;border-color:#83beb2}
+.tools{height:calc(6.5 * var(--unit));justify-content:space-between;color:#536e70;font-size:clamp(13px,.94vw,17px)}
+.stats span{gap:6px;line-height:1}
+.stats span+span:before,.legend .square:before{content:'';display:block;width:1px;height:1.05em;background:#c8dcd8;margin:0 12px 0 18px}
+.stats b{font-size:1.18em;color:#163b3a;font-family:Arial}
+.stats i{color:var(--g);margin-right:1px}
+.legend,.legend span{gap:1.5em}
+.legend span,.legend button{gap:8px}
+.legend .square{position:relative;margin-left:6px}
+.legend .square:before{position:absolute;right:calc(100% + 13px);margin:0;height:19px}
+.legend em{display:block;width:28px;height:0;border-top:2px solid #639f96}
+#block em{border-top:dashed 2px #cc8021}
+#block:hover{color:#a85a00}
+#board{position:relative;margin:0 clamp(15px,1.28vw,24px) 0 0;padding:0 0 calc(1.9 * var(--unit))}
+.upper,#lanes,.row,.column,#result{display:grid;gap:var(--gap)}
+.upper{grid-template-columns:repeat(2,minmax(0,1fr))}
+.group{border-radius:clamp(12px,1.1vw,20px);border:1.3px solid var(--line);background:rgba(251,254,253,.95);position:relative;box-shadow:0 2px 5px #245b521f}
+.upper .group{height:calc(17.6 * var(--unit));padding:0 var(--px)}
+h2{font-size:clamp(16px,1.28vw,23px);gap:.6em;line-height:1.4;white-space:nowrap;font-weight:700}
+.group h2{height:calc(6.05 * var(--unit))}
+h2 b,.tag{font:700 .84em/1 Arial,sans-serif;min-width:3.2em;display:grid;place-items:center;padding:.42em .5em;border-radius:7px;letter-spacing:.02em;color:var(--g);background:#d7f3ec}
+h2 small,.role{margin-left:auto;color:var(--mute);font-size:clamp(12px,.92vw,16px);font-weight:400}
+.row{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(17px,1.73vw,36px)}
+.node{height:calc(6.5 * var(--unit));background:white;border:1px solid #c8deda;box-shadow:0 2px 0 #ddece8,0 3px 6px #1a524905;border-radius:clamp(8px,.72vw,14px);justify-content:flex-start;text-align:left;gap:clamp(8px,.67vw,14px);font-size:var(--fs);padding:0 clamp(9px,.87vw,19px);line-height:1.3;position:relative}
+.node:hover,.node:focus-visible{border-color:#30a793;box-shadow:0 0 0 2px #00978113,0 4px 10px #00403310}
+.node:hover strong{color:var(--g)}
+.badge{height:clamp(32px,min(2.54vw,4.18vh),51px);aspect-ratio:1;display:grid;place-items:center;flex-shrink:0;border-radius:26%}
+.badge svg{width:62%;height:62%;stroke-width:2}
+.code,.start,.end,.book{color:#008273;background:#e0f5ef}
+.clock{color:#00848b;background:#def5f5}
+.route{color:#be690a;background:#fff1db}
+.model{color:#7252cc;background:#efeafe}
+.copy{display:grid;gap:clamp(1px,.24vh,4px);white-space:nowrap}
+.node strong{font-weight:650;color:#193438}
+.node small,#result p{color:var(--mute);font-size:clamp(12px,.925vw,16px);font-weight:400}
+.bypass{background:#fff1da;color:#ac5e0a;border-radius:7px;position:absolute;white-space:nowrap;font-weight:600;font-size:clamp(12px,.88vw,15px);padding:.29em 1em;left:50%;transform:translate(-50%,-50%);top:86%;z-index:3;line-height:1.3}
+.bypass:hover{background:#ffe1ab}
+#lanes{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:calc(5.6 * var(--unit))}
+.lane{height:calc(35.5 * var(--unit));padding:0 var(--px);background:linear-gradient(160deg,#f4fcf9,#fbfefd 58%);transition:opacity .22s,border-color .22s}
+.lane h2{height:calc(5.6 * var(--unit));border-bottom:1px solid #d7e9e4}
+#lane1 h2 b{background:#d9f3f4;color:#007e86}
+#lane2 h2 b{background:#ebe5fc;color:#6846be}
+.role{gap:5px;line-height:2;border-radius:6px;padding:0 6px;margin-right:-5px}
+.role:hover{background:#e0f5ef;color:var(--g)}
+.role svg{width:1.14em}
+.column{padding:calc(1.5 * var(--unit)) .38vw 0;gap:calc(3.14 * var(--unit))}
+.tag{margin-left:auto;font-size:.91em;min-width:2.65em}
+#exitSpace{height:calc(6.55 * var(--unit));position:relative}
+#direct{left:85%;top:50%;transform:translateY(-50%);width:13.8%;padding-inline:0}
+#result{grid-template-columns:33.6% auto;height:calc(10.3 * var(--unit));align-items:center;padding:0 calc(var(--px) * 1.38)}
+#result h2{height:auto}
+#result p{margin-top:.6em;font-size:clamp(12px,.98vw,17px)}
+#result .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.5vw}
+#wires{position:absolute;inset:0;z-index:2;pointer-events:none;width:100%;height:100%;overflow:visible}
+#wires path{stroke-linejoin:round;stroke-linecap:round}
+#wires .wire{stroke:#75a89f;stroke-width:1.65;fill:none}
+#wires .dash{stroke:#ce7d17;stroke-dasharray:7 6}
+#wires .lit{stroke:#008776;stroke-width:2.5}
+#wires .dash.lit{stroke:#c16800}
+.dim{opacity:.4}
+.node.done{border-color:#63b9a7;background:#f1fcf8}
+.node.active{background:#f1fff9;border-color:var(--g);box-shadow:0 0 0 3px #31ba9b44,0 2px 10px #006c5621}
+dialog{background:white;border-radius:18px;border:1px solid #c9ded8;box-shadow:0 25px 85px #163e3838;width:min(535px,94vw);max-height:92dvh;color:var(--ink);padding:0}
+dialog::backdrop{background:#112d2b5c;backdrop-filter:blur(3px)}
+.modalHead{padding:19px 23px;border-bottom:1px solid #dfebe9;justify-content:space-between;gap:5px}
+.modalHead h2{font-size:19px}
+.modalHead .square{border:0;background:#f1f6f5}
+#content{padding:21px 24px 24px;font-size:14px;line-height:1.8;color:#476260}
+#content h3{font-size:15px;color:var(--ink);margin:16px 0 4px}
+#content h3:first-child{margin-top:0}
+#content .meta{color:#006f61;font-weight:600;display:flex;align-items:center;gap:8px}
+#content .quote{background:#eff9f6;color:#146456;border-radius:9px;padding:12px 15px;margin-top:16px}
+.actions{justify-content:flex-end;gap:10px;margin-top:21px}
+.actions .left{margin-right:auto}
+.actions .square{height:37px;width:37px}
+#content label{display:block;font-size:14px;font-weight:600;color:#214541;margin-top:14px}
+#content input,#content select{width:100%;border:1px solid #c6dbd7;border-radius:7px;background:#fff;padding:9px 12px;margin-top:6px;font-size:15px;line-height:1.4;color:#213c3a;font-weight:400}
+#content select{cursor:pointer}
+#content .line{gap:15px}
+.line label{flex:1;min-width:0}
+#content .hint{font-size:13px;color:#607573;margin-top:12px}
+#content pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:49dvh;overflow-y:auto;background:#f4f9f7;padding:14px 16px;border-radius:10px}
+@media(max-width:1250px){
+.wrap{width:96%}.group{--px:11px}.upper .node{padding:0 6px;gap:5px;font-size:13px}.upper .node small{font-size:11px}.upper .badge{height:28px}.upper .row{gap:15px}#direct{font-size:11px}
+}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* PC execution workspace */
+:root{--head:clamp(60px,7.6vh,78px);--foot:clamp(47px,6.2vh,68px);--toolbar:clamp(47px,6.2vh,66px);--side:clamp(268px,21.2vw,370px);--unit:clamp(7.2px,calc((100vh - var(--head) - var(--foot) - var(--toolbar) - 2px)/75.55),14px)}
+body{min-width:1190px;color:#183539;background-color:#f4f9f8}
+.top .wrap{height:var(--head);min-height:0;width:100%;max-width:none;padding:0 1.65vw}
+.brand{font-size:clamp(23px,1.62vw,31px)}
+h1{font-size:clamp(17px,1.23vw,24px);padding-left:1.2vw;margin-left:1.2vw}
+.mode{color:#007568;background:#e7f7f1;border:1px solid #c6eade;padding:4px 10px;border-radius:6px;font-weight:600;font-size:12px;margin-left:16px}
+nav{gap:1.45vw;font-size:clamp(13px,.94vw,16px)}
+#count{background:#eff5f4;border-radius:6px;font-size:12px;min-width:20px;padding:3px 4px}
+.desk{display:grid;grid-template-columns:var(--side) minmax(0,1fr)}
+#side{height:calc(100vh - var(--head) - 1px);min-height:630px;background:#f4f9f8;border-right:1px solid #cfe3df;display:flex;flex-direction:column;gap:clamp(10px,1.5vh,18px);padding:clamp(12px,1vw,19px);overflow:auto;scrollbar-width:thin}
+.panel{background:#fff;border:1px solid #d6e6e2;border-radius:14px;padding:clamp(13px,1.12vw,21px);font-size:clamp(13px,.93vw,16px);box-shadow:0 2px 4px #17403606}
+.summary{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,#f0fbf6,#ddf4ee);border-color:#b9e5d9;flex:none}
+.summary:before,.summary:after{content:"";position:absolute;z-index:-1;pointer-events:none;width:156px;aspect-ratio:1;border:22px solid #10a4840a;right:-63px;top:-94px;border-radius:50%}
+.summary:after{right:-25px;top:-57px;width:94px;border-width:15px}
+.stitle,.railInfo,.taskline,.ctl,.treeRow,.treeChild,.logrow,.bottom,.key,.key span,.controls,.nodeLinks,.flowstep,.statusLabel{display:flex;align-items:center}
+.stitle{font-weight:650;font-size:1.1em;gap:8px}
+.stitle i{color:var(--g)}
+.target{width:2.23em;aspect-ratio:1;border-radius:10px;display:grid;place-items:center;color:white;background:linear-gradient(135deg,#0aaa8b,#007566);box-shadow:0 4px 10px #07776522}
+.target svg{width:65%;height:65%}
+.stitle small,.stitle button,#health{margin-left:auto;font-size:.82em;font-weight:400;color:#637c79}
+#health{border-radius:99px;display:flex;align-items:center;gap:6px;background:#ffffffb8;border:1px solid #d1e8e1;padding:3px 9px;color:#3a615b;font-weight:500}
+#health:before,.key span:before,.stateDot{content:'';display:block;width:7px;height:7px;background:#8fa6a2;border-radius:50%;flex-shrink:0}
+#health.playing:before,.key span:nth-child(2):before{background:#2386e6;box-shadow:0 0 0 3px #218bef1b}
+#health.finished:before,.key span:nth-child(3):before{background:#00a581}
+#health.warn:before,.key span:nth-child(5):before{background:#db8524}
+#focus{padding-top:clamp(11px,1.55vh,20px)}
+#focus h3{font-size:clamp(17px,1.31vw,24px);line-height:1.45;letter-spacing:.01em;color:#0c413b}
+#focus p{line-height:1.6;font-size:.99em;color:#496962;min-height:3.2em;margin:.34em 0 .75em;overflow-wrap:anywhere}
+.railInfo{justify-content:space-between;font-size:.94em;color:#416a62}
+.railInfo b{font-size:1.04em;color:#006f62}
+.prog{height:6px;border-radius:5px;background:#c5e7de;margin-top:8px;overflow:hidden}
+#rail{height:100%;border-radius:inherit;background:linear-gradient(90deg,#008273,#12af89);transition:width .28s}
+#actions{margin-top:clamp(12px,1.65vh,20px);display:flex;gap:7px}
+#actions button{flex:1;border-radius:8px;background:#ffffffd9;color:#006f62;border:1px solid #b5ded3;font-weight:600;min-height:2.65em;gap:6px;white-space:nowrap}
+#actions button:hover{background:#fafefd;border-color:#62b4a2}
+#actions .casePick{justify-content:space-between;padding-inline:12px}
+.casePick svg:last-child{margin-left:auto}
+.routePanel{flex:none;padding-bottom:10px}
+#tree{margin-top:clamp(7px,1.1vh,14px)}
+.treeRow,.treeChild{width:100%;justify-content:flex-start;text-align:left;border-radius:7px;min-height:clamp(32px,4.28vh,49px);font-size:1em;gap:9px;padding:0 5px;color:#2b4b4a}
+.treeRow b{font:600 .88em/1.7 Arial,sans-serif;background:#e9f6f2;border-radius:5px;color:var(--g);min-width:2.8em;text-align:center}
+.treeRow:nth-of-type(4) b{background:#e3f6f7;color:#007f87}
+.treeRow[data-group="4"] b{background:#f0ebff;color:#6d51bc}
+.treeRow small{font-size:.86em;color:#79918d;margin-left:auto}
+.treeRow svg{color:#8ca6a2;width:1.05em}
+.treeRow[aria-expanded=true] svg{transform:rotate(90deg)}
+.treeRow:hover,.treeChild:hover,.treeRow.here,.treeChild.here{background:#e7f7f2;color:#007869}
+.treeRow.here b{background:var(--g);color:white}
+.treeRow.here small,.treeRow.ok small,.treeChild.here small{color:var(--g)}
+.treeRow.warn small{color:#b35b04}
+.treeChild{padding-left:24px;font-size:.93em;min-height:29px;gap:7px}
+.treeChild small{margin-left:auto}
+.treeChild .stateDot{position:static}
+.logPanel{min-height:123px;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.stitle button{gap:3px;color:#007c6c}
+#events{margin-top:10px;overflow:auto;scrollbar-width:thin;flex:1}
+.empty{display:flex;gap:9px;font-size:.97em;color:#68827f;line-height:1.65;padding-top:6px}
+.empty svg{color:#729c94;margin-top:2px}
+.logrow{gap:8px;justify-content:start;width:100%;text-align:left;font-size:.91em;min-height:2.38em;line-height:1.5;color:#2c5150}
+.logrow:hover{color:var(--g)}
+.logrow time{font: .95em Consolas,monospace;color:#607e7b}
+.logrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logrow:before{content:"";width:6px;height:6px;background:#0aa581;border-radius:100%}
+.logrow:first-child:before{background:#388bd6}
+.logrow small{margin-left:auto;white-space:nowrap}
+.desk.folded{grid-template-columns:0 minmax(0,1fr)}
+.folded #side{visibility:hidden;padding:0}
+main.wrap{width:100%;max-width:2050px;padding:0 clamp(19px,1.9vw,38px);position:relative;container-type:inline-size}
+#fold{position:absolute;top:calc(var(--toolbar)/2);left:0;background:white;border:1px solid #c8ded9;transform:translate(-48%,-50%);padding:8px 3px;color:#476e6a;border-radius:7px;z-index:6;box-shadow:0 2px 6px #155f4d12;font-size:13px}
+.folded #fold{transform:translate(-8%,-50%) rotate(180deg)}
+#fold:hover{color:#008370;background:#eefaf6}
+#board{padding-bottom:0;margin-right:1.12vw;--px:clamp(10px,1.27cqw,22px);--gap:clamp(13px,1.4cqw,27px);--fs:clamp(13px,1.15cqw,20px)}
+.tools{height:var(--toolbar);font-size:clamp(12px,1cqw,16px)}
+.stats span+span:before{margin-inline:9px 4px}
+.legend .square{width:29px;height:29px}
+.group h2{font-size:clamp(15px,1.35cqw,23px)}
+.group{border-radius:clamp(11px,1.1cqw,18px)}
+.group h2 small,.role,#result p{font-size:clamp(11px,.975cqw,16px)}
+.node{font-size:var(--fs);padding:0 clamp(8px,.85cqw,17px);gap:clamp(6px,.7cqw,13px);border-radius:clamp(8px,.8cqw,13px)}
+.node small{font-size:clamp(11px,.98cqw,17px)}
+.badge{height:clamp(28px,min(2.75cqw,4.1vh),46px)}
+.upper .row{gap:clamp(12px,1.54cqw,29px)}
+.upper .node{padding:0 .7cqw;gap:.52cqw;font-size:clamp(12px,1.12cqw,19px)}
+.upper .node small{font-size:clamp(10px,.945cqw,16px)}
+.upper .badge{height:clamp(23px,min(2.51cqw,4vh),45px)}
+.bypass,#direct{font-size:clamp(11px,.92cqw,15px)}
+#direct{left:84.9%;width:14.1%}
+#result .row{gap:5cqw}
+.node .stateDot{position:absolute;top:5px;right:6px;background:white;border:1.3px solid #bdd2ce;width:8px;height:8px}
+.status-done .stateDot{background:#00a581;border-color:#00a581}
+.status-play .stateDot{background:#2685e4;border-color:#2685e4;box-shadow:0 0 0 3px #278be420}
+.status-skip .stateDot,.key span:nth-child(4):before{background:white;border:1.2px dashed #859e9a}
+.status-block .stateDot{background:#de8723;border-color:#de8723}
+.node.status-block{border-color:#d49136;background:#fffbf5}
+.node.status-skip{opacity:.52}
+.node.status-skip:hover{opacity:1}
+.node.active{box-shadow:0 0 0 3px #3492ef21;border-color:#3489dc;background:#f3faff}
+.node .tag{font-size:.84em;margin-right:2px}
+.bottom{height:var(--foot);justify-content:space-between;color:#597775;font-size:clamp(12px,1cqw,16px)}
+.key,.controls{gap:1.22em}
+.key span{gap:6px}
+.key span:first-child:before{background:white;border:1px solid #9db4b1}
+.controls button,.controls select{background:white;color:#265d56;border:1px solid #c9dfdb;border-radius:7px;cursor:pointer;min-height:2.35em;padding:0 .75em;font-size:inherit}
+.controls button:hover,.controls select:hover{border-color:var(--g)}
+.controls button:disabled{opacity:.5;cursor:default}
+#live{color:#216258;font-weight:600}
+@container(max-width:1000px){.upper .node{padding-inline:5px;gap:4px}.upper .node .stateDot{right:3px;top:3px;width:6px;height:6px}.upper .row{gap:12px}.upper .group{padding-inline:9px}.upper .badge{height:22px}.upper .copy strong{font-size:11.8px}.upper .node small{font-size:10px}}
+@media(max-height:780px){.panel{padding:12px}.routePanel{padding-bottom:7px}.treeRow{min-height:31px}.summary .target{width:29px}#focus{padding-top:9px}#focus p{margin:4px 0 7px;font-size:12px}.logPanel{min-height:111px}#actions{margin-top:11px}.logrow{min-height:25px}}
+dialog.drawer{margin:0 0 0 auto;border:0;border-radius:0;width:min(480px,44vw);height:100dvh;max-height:100dvh;max-width:none;box-shadow:-9px 0 45px #0f342b1a}
+.drawer::backdrop{background:#092c2b30;backdrop-filter:none}
+.drawer .modalHead{background:#f5fbfa;position:sticky;top:0;z-index:2}
+.drawer .badge{height:38px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #dbeae6;margin-bottom:17px}
+.tabs button{padding:0 1px 10px;font-weight:600;border-bottom:2px solid transparent}
+.tabs .chosen{color:var(--g);border-color:var(--g)}
+#content .statusLabel{font-size:13px;gap:9px;color:#376460;margin:0 0 17px}
+#content .statusLabel b{margin-left:auto;color:var(--g)}
+#content .statusLabel .stateDot{position:static}
+#content details{padding:10px 14px;background:#f5f9f8;border-radius:8px;margin-top:9px}
+#content summary{font-weight:600;cursor:pointer;color:#1d5852}
+#content details pre{padding:0;background:none;margin:7px 0 0;font:13px/1.75 Consolas,"Microsoft YaHei",monospace}
+.flowstep{width:100%;gap:10px;border-bottom:1px solid #e6efed;padding:10px 0;text-align:left;justify-content:flex-start;line-height:1.6}
+.flowstep b,.flowstep small{display:block}
+.flowstep small{font-size:13px;color:#5b7874;overflow-wrap:anywhere}
+.flowstep svg{margin-left:auto;color:#71948d}
+.flowstep:hover b{color:#008270}
+.nodeLinks{gap:6px;flex-wrap:wrap}
+.nodeLinks button{font-size:13px;background:#eff7f5;color:#007565;padding:5px 9px;border-radius:6px}
+.nodeLinks button:hover{background:#dff4ee}
+#content .actions .primary{font-size:14px}
+#content .actions .primary:disabled,#content button:disabled{opacity:.45;cursor:default}
+#content .quote{overflow-wrap:anywhere}
+#content code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+
+
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="brand"><span class="logo" data-i="brand"></span>BidMind</div>
+<h1>招投标全流程辅助工作流</h1><span class="mode">本地模拟</span>
+<nav><button id="records" class="quiet"><i data-i="history"></i>历史记录<span id="count">0</span></button><button id="help" class="quiet" aria-label="使用说明"><i data-i="book"></i><span>使用说明</span></button>
+<button id="demo" class="primary"><i data-i="run"></i><span>运行演示</span></button></nav>
+</div></header>
+<div class="desk">
+<aside id="side">
+<div class="summary panel">
+<div class="stitle"><span class="target" data-i="target"></span>执行概览<span id="health"></span></div>
+<div id="focus" aria-live="polite"></div>
+<div class="prog"><div id="rail"></div></div>
+<div id="actions"></div>
+</div>
+<section class="panel routePanel">
+<div class="stitle"><i data-i="layers"></i>流程导航<small>4 个阶段</small></div>
+<div id="tree"></div>
+</section>
+<section class="panel logPanel">
+<div class="stitle"><i data-i="pulse"></i>执行日志<button id="logs">全部<i data-i="right"></i></button></div>
+<div id="events"></div>
+</section>
+</aside>
+<main class="wrap">
+<button id="fold" title="收起导航" aria-label="收起导航"><i data-i="fold"></i></button>
+<div class="tools">
+<div class="stats"><span><i data-i="grid"></i><b>17</b> 个业务节点</span><span><i data-i="fork"></i><b>3</b> 条业务分支</span><span><i data-i="end"></i><b>1</b> 个统一出口</span></div>
+<div class="legend"><span><em></em>常规路径</span><button id="block"><em></em>阻断路径</button><button class="square" id="full" title="全屏查看" aria-label="全屏查看"><i data-i="expand"></i></button></div>
+</div>
+<div id="board">
+<svg id="wires" aria-hidden="true"></svg>
+<div class="upper">
+<section class="group" id="intake"><h2><b>01</b>项目接入<small>接收材料，确认项目阶段</small></h2><div class="row"></div></section>
+<section class="group" id="gate"><h2><b>02</b>检索与分流<small>依据校验结果和角色选择路径</small></h2><div class="row"></div><button class="bypass" id="skip">阻断时跳过检索</button></section>
+</div>
+<div id="lanes"></div>
+<div id="exitSpace"><button class="bypass" id="direct">阻断时直接进入复核</button></div>
+<section class="group" id="result"><div><h2><b>04</b>成果交付</h2><p>业务结果与阻断提示统一从这里返回</p></div><div class="row"></div></section>
+</div>
+<div class="bottom"><div class="key"><span>等待</span><span>执行中</span><span>已完成</span><span>已跳过</span><span>已阻断</span></div>
+<div class="controls"><span id="live"></span><select aria-label="演示速度" id="speed"><option value="0.5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option><option value="4">4.0×</option></select><button id="step" title="单步执行"><i data-i="next"></i>单步执行</button></div></div>
+</main></div>
+<dialog id="pop" aria-labelledby="dt"><div class="modalHead"><h2 id="dt"></h2><button class="square" id="close" title="关闭" aria-label="关闭"><i data-i="close"></i></button></div><div id="content"></div></dialog>
+<script>
+const info=[["开始","输入","文本 input、图片 image、文档 document","用三个入口区分任务、图片和文档。input 可以是内置编号、自然语言或单个项目 JSON。图片接到 B2，文档接到 A1。","界面没有把三个框都勾成必填，但 01 会拒绝空 input。需要精确指定评标阶段时用 JSON。","先告诉系统要做什么，再给它需要核对的材料。"],["get_current_time","官方插件","time_zone = UTC+8 → data.time","提供报告实际运行时间。插件异常时预设返回空时间，02 会用系统时间并标注回退。","它不决定能否开标。01 优先使用模拟时间 now，否则用系统北京时间。","报告生成于今天，也能演练下个月的开标。两个时间各管一件事。"],["01_统筹与阶段校验","JavaScript","input → output、route、query","读入项目、核对角色与阶段、时间、报名、回执、评分权重和材料。按关键词识别工程、服务、货物或通用。成功时打包项目、路线和检索词；出错时只返回错误清单与阻断标记。","自然语言通过关键词和正则提取。“我是投标人”或“我方投标”进入解读，普通文本默认招标编制。JSON 才能精确传入多家报价和评审记录。","这一步先核对谁在什么时间办什么事，再决定给下游哪些数据。"],["校验通过才检索","选择器","读取 01.route 是否不等于“阻断”","非阻断走知识库，阻断走旁路。两条线都到角色与阶段分流。","异常仍经过开始、时间插件和统筹；按这张图可跳过知识库及全部业务模型。","不合条件的请求直接说明原因，省去检索和生成。"],["知识库检索","混合检索","01.query → outputList，每段含 output 和 documentId","从《BidMind 通用招投标复核手册》按阶段与品类检索。启用了查询改写、结果重排。下游再依据 BM 编号挑选最多两条匹配的原文。","BM01 编制、02 投标、03 开标、04 评标、05 货物、06 工程、07 服务、08 定标归档。是教学资料，具体要求看项目原文。","检索词说明要找哪类规则，不必把每家报价写进检索问题。"],["角色与阶段分流","选择器","01.route → 招标人 / 投标人 / 开标后 / 否则","招标编制等去 A；投标人去 B；招标人在开标、评标、定标、归档时去 C；其余去 02。","A、B、C 是三条可选路线。一个项目可以跨阶段多次调用，每次带上当前状态。","第一道关决定查不查，第二道关决定由谁处理。"],["A0_条款与编制规则","JavaScript","task + kb → output、refs、alerts","将需求与补充条款分段，最多列八条原文。检查权重、品牌限制、验收字样、工程清单和服务时限等，并把匹配的手册片段装进 manual。","关键词只负责提示。例如写了“验收”不等于已有完整验收标准。","写文件前先列缺项，让后续草案保留待确认的位置。"],["A1_采购需求解析","豆包 2.0 mini","A0.output + 开始.document → output","结合原始文档和项目证据提炼范围、预算与限价、期限、验收要求。提示词要求用编号和逐字原句支撑一个判断。","附件读不到应要求补正文。模型看不到的内容不能当成已有事实。","先把需求读清，避免直接把模糊的一句话扩写成正式条款。"],["A2_公告与标书编制","豆包 2.0 pro","A0.output + A1.output（prior）→ output","根据原始证据与需求解析起草公告或标书提纲，涵盖范围、资格、评分、验收、合同。澄清阶段只拟答复。","当前提示词要求 180 字以内，定位是提纲与建议，缺项写待补，不自动发标。","让起草人同时看原件和分析意见，减少转述丢掉信息的机会。"],["B0_投标材料核查","JavaScript","task + kb → output、risks、match","核对正报价、预算、清单差额、交付期限、质保、证书主体与有效期。服务项目分开比较响应与解决时限。企业能力匹配来自资料与需求的共同关键词。","数值比较依赖已提供的字段，服务时限识别依赖可匹配的表述。没有单独证明电子表格已解析或证书真实性。","先把能算的差额算清楚，再让模型解释哪些承诺要改。"],["B1_投标响应助手","豆包 2.0 mini","B0.output → output","结合条款、响应、风险及手册，区分缺证和明确偏差。发现偏差时提供整改建议，未见偏差才起草简短响应。","缺证明要补凭证，承诺低于要求要先核实履约能力。模型不能替企业作出新承诺。","把程序找出的差异翻译成投标人能执行的下一步。"],["B2_图文交叉审查","豆包 1.5 Pro 视觉理解","B0.output + B1.output + 开始.image → output","仅记录看得到的文字、位置与声明，对照后给出一致、冲突或看不清。无图时要求说明未做视觉核验。","B 路内没有单独的“有图才调用”选择器。无图时仍可能调用模型。当前 C 路不经过它。","图片只证明镜头里能看到的内容。局部照片不足以否定整台设备。"],["C0_开标与综合计分","JavaScript","task + kb → output、table、decision、count","重新核查材料。开标阶段仅核对。评标时检查企业名、人工通过结论、依据、风险和四项专业分。只从有效企业中取最低报价，按本项目教学公式计算，再加专业分排序。","待核会暂停定标，同分转人工。定标须核对人工选择和理由，归档还需合同标识。对发往 C1、C2 的指定文字替换可识别企业名，保留原始表给 02。","报价基准由谁进入有效集合决定。把有效性、计算和解释分开，就能逐步复算。"],["C1_辅助评标解释","豆包 2.0 mini","C0.output → output","按程序的 table 和 decision 解释排名、未纳入原因、报价分与人工专业分的影响。要求引用相关手册原句。","不补算、不改分、不宣布中标。单位代号降低名称影响，不等于严格匿名评审。","分数由程序算，模型帮人看懂为什么这样排。"],["C2_风险与归档复核","豆包 2.0 lite","C0.output + C1.output → output","结合原始计分证据和上一节点解释，只列本阶段两项人工复核动作。","评标时核排除依据和分项记录；定标时核选择理由；归档时核合同及材料。此节点不签署合同。","评审人员看完排名，还知道下一步该查哪两件事。"],["02_复核与成果汇总","JavaScript","任务、模型意见、风险、评分表、时间、检索结果 → output、status、archive","按角色挑选报告章节。优先展示程序结论，识别图文冲突或数值风险，还原单位序号，校验符合指定格式的手册引用。缺模型意见时提示人工核验。","部分绝对化用语会被替换。引文检查针对编号和原句，不能证明模型所有推论都正确。阻断时只给原因与运行时间。","这一步把不同来源的证据和建议组合起来，让读者能区分事实、计算与判断。"],["结束","返回变量","output 正文、status 状态、archive 归档提示","三个字段分开返回，方便页面分别展示报告、状态和材料目录。","工作流返回“模拟目录”并不表示真实归档；当前页面也不能证明已与业务网站联通。","报告给人读，状态供页面展示，目录提醒还要留存哪些材料。"]];
+const icons={
+history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
+layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+target:'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l6-6m-1 1V4l3-2v3h3l-3 3h-3',
+pulse:'M2 12h5l3-8 4 16 3-8h5',
+fold:'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M9 3v18M16 9l-3 3 3 3',
+sliders:'M3 6h8m4 0h6M3 18h3m4 0h11M15 6a2 2 0 1 0-4 0 2 2 0 1 0 4 0M10 18a2 2 0 1 0-4 0 2 2 0 1 0 4 0',
+brand:'M4 4h6v6H4zM14 14h6v6h-6zM10 7h7v7M4 17h6M7 14v6',
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+start:'M6 4.6Q6 3 7.6 4L20 11.3Q21 12 20 12.7L7.6 20Q6 21 6 19.4Z',
+run:'M6 4.6Q6 3 7.6 4L20 11.3Q21 12 20 12.7L7.6 20Q6 21 6 19.4Z',
+clock:'M21.5 12a9.5 9.5 0 1 1-19 0a9.5 9.5 0 1 1 19 0M12 6v6l4 2',
+code:'M7 5.5L1.8 12 7 18.5M17 5.5l5.2 6.5L17 18.5M14 3.5l-4 17',
+route:'M3 5v3q0 4 4 4h13m-4-4 4 4-4 4M3 19v-3q0-2 2-2M9 12q3 0 3-4V3m-3 3 3-3 3 3',
+fork:'M4 15v-2q0-2 2-2h12q2 0 2 2v2M12 8v7M9 2h6v6H9zM1.5 15h5v6h-5zM9.5 15h5v6h-5zM17.5 15h5v6h-5z',
+book:'M12 6Q8 3 2 5v14q6-2 10 1q4-3 10-1V5q-6-2-10 1v14M5.5 9H9M15 9h3.5M5.5 13H9M15 13h3.5',
+model:'M10 3Q9 11 2 12Q9 13 10 21Q11 13 18 12Q11 11 10 3ZM19 2v6M16 5h6M19 16v5M16.5 18.5h5',
+end:'M5 22V4Q9 2 13 4Q17 6 21 4V15Q17 17 13 15Q9 13 5 15',
+user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-1a8 6 0 0 1 16 0v1',
+shield:'M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5zM8 12l3 3 5-6',
+expand:'M9 3H3v6M15 3h6v6M3 15v6h6M15 21h6v-6',collapse:'M3 9h6V3M15 3v6h6M3 15h6v6M21 15h-6v6',
+close:'M6 6l12 12M6 18 18 6',check:'M4 12l5 5L20 6',pause:'M8 5v14M16 5v14',next:'M5 5l10 7-10 7zM19 5v14',download:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7'
+}
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+function icon(name){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="'+(name==='run'?'currentColor':'none')+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="'+icons[name]+'"/></svg>'}
+all('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
+const titles=['开始','获取当前时间','统筹与阶段校验','校验通过才检索','知识库检索','角色与阶段分流','条款与编制规则','采购需求解析','公告与标书编制','投标材料核查','投标响应助手','图文交叉审查','开标与综合计分','辅助评标解释','风险与归档复核','复核与成果汇总','结束']
+const captions=['文本、图片、文档','get_current_time','识别角色与阶段','判断是否需检索','匹配复核手册','按条件选择路径','核对清单、验收和评分要求','提取需求与关键约束','形成公告及招标文件草稿','检查材料是否齐全','整理逐项响应内容','核对图片与文字的一致性','按规则计算综合得分','说明评分依据和差异','提示风险与待归档事项','整理结果、风险与待核事项','向调用端返回结果与状态']
+const kinds=['start','clock','code','route','book','route','code','model','model','code','model','model','code','model','model','code','end']
+const branches=['招标编制','投标响应','开评标复核','阻断路径'],role=['招标人','投标人','开标后','校验未通过']
+function badge(n){return '<span class="badge '+kinds[n]+'">'+icon(kinds[n])+'</span>'}
+function cards(...arr){return arr.map(n=>{
+ const id=n>=6&&n<15?info[n][0].slice(0,2):''
+ return '<button id="n'+n+'" data-node="'+n+'" class="node">'+badge(n)+'<span class="copy"><strong>'+titles[n]+'</strong><small>'+captions[n]+'</small></span>'+(id?'<span class="tag '+kinds[n]+'">'+id+'</span>':'')+'</button>'
+}).join('')}
+$('#intake .row').innerHTML=cards(0,1,2)
+$('#gate .row').innerHTML=cards(3,4,5)
+$('#result .row').innerHTML=cards(15,16)
+for(let j=0;j<3;j++){
+ const n=6+j*3
+ $('#lanes').insertAdjacentHTML('beforeend','<section class="group lane" id="lane'+j+'"><h2><b>03 '+('ABC'[j])+'</b>'+branches[j]+'<button class="role" data-demo="'+j+'" title="演示'+branches[j]+'">'+icon(j===2?'shield':'user')+role[j]+'</button></h2><div class="column">'+cards(n,n+1,n+2)+'</div></section>')
+}
+let state=null,timer=null
+const fmtTime=()=>new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})
+function draw(){
+ const root=$('#board').getBoundingClientRect()
+ const pos=selector=>{let r=$(typeof selector==='number'?'#n'+selector:selector).getBoundingClientRect(),l=r.left-root.left,t=r.top-root.top;return {l,t,x:l+r.width/2,y:t+r.height/2,b:t+r.height,r:l+r.width}}
+ let svg=''
+ function line(d,idx=-1,arrow='',dash=false){
+  const live=state&&!(idx===5&&!dash&&state.j===3)&&(!dash||state.j===3)&&(idx>=100?state.seq[state.at]>=15&&state.seq.includes(idx-100):idx===-2?state.j<3&&state.at>=6:idx===-3?state.j<2&&state.at>=6:state.seq.slice(0,state.at+1).includes(idx))
+  const color=dash?'#cb7b18':live?'#008776':'#75a89f'
+  let tip=''
+  if(arrow){let [dir,x,y]=arrow;tip='<path transform="translate('+x+' '+y+') rotate('+({r:0,d:90,l:180,u:-90}[dir])+')" d="M0 0L-7 -4V4Z" fill="'+color+'"/>'}
+  svg+='<path class="wire '+(dash?'dash ':'')+(live?'lit':'')+'" d="'+d+'"/>'+tip
+ }
+ function dot(x,y){svg+='<circle cx="'+x+'" cy="'+y+'" r="3.2" fill="#699e94"/>'}
+ function link(p,q,vertical=false){
+  const a=pos(p),b=pos(q)
+  if(vertical)line('M'+a.x+' '+a.b+'V'+(b.t-4),q,['d',a.x,b.t])
+  else line('M'+a.r+' '+a.y+'H'+(b.l-4),q,['r',b.l,a.y])
+ }
+ ;[0,1,3,4,15].forEach(n=>link(n,n+1))
+ ;[6,7,9,10,12,13].forEach(n=>link(n,n+1,true))
+ const s=pos(3),e=pos(5),a=pos('#intake'),g=pos('#gate'),b=pos('#lanes'),last=pos(15),y=pos('#exitSpace').y
+ {
+  let x=e.l+(e.x-e.l)*.35,h=pos('#skip').y
+  line('M'+s.x+' '+s.b+'V'+(h-7)+'q0 7 7 7H'+(x-7)+'q7 0 7 -7V'+(e.b+5),5,['u',x,e.b+1],true)
+ }
+ {
+  link(2,3)
+  const [u,v,w]=[6,9,12].map(n=>pos(n).x),mid=(g.b+b.t)/2,side=root.width+Math.min(22,innerWidth*.012)
+  line('M'+e.x+' '+e.b+'V'+(mid-9)+'q0 9 -9 9H'+w,-2)
+  line('M'+w+' '+mid+'H'+v,-3)
+  line('M'+v+' '+mid+'H'+(u+9)+'q-9 0 -9 9V'+(b.t-4),6,['d',u,b.t])
+  ;[v,w].forEach((x,i)=>{line('M'+x+' '+mid+'V'+(b.t-4),9+i*3,['d',x,b.t]);dot(x,mid)})
+  const join=last.x
+  line('M'+u+' '+pos(8).b+'V'+(y-10)+'q0 10 10 10H'+join,108,['r',(join+u)/2,y])
+  line('M'+w+' '+pos(14).b+'V'+(y-10)+'q0 10 -10 10H'+join,114,['l',(join+w)/2,y])
+  line('M'+v+' '+pos(11).b+'V'+y,111)
+  line('M'+join+' '+y+'V'+(last.t-4),15,['d',join,last.t])
+  dot(join,y)
+  line('M'+e.r+' '+e.y+'H'+(side-10)+'q10 0 10 10V'+(y-10)+'q0 10 -10 10H'+(w-2),15,['l',w-6,y],true)
+ }
+ $('#wires').innerHTML=svg
+}
+new ResizeObserver(draw).observe($('#board'))
+window.addEventListener('resize',draw)
+document.fonts.ready.then(draw)
+const pop=$('#pop'),content=$('#content')
+function modal(title,html,drawer=false){
+ pop.classList.toggle('drawer',drawer)
+ if(state&&state.playing)pause()
+ $('#dt').innerHTML=title;content.innerHTML=html
+ if(!pop.open)pop.showModal()
+ pop.scrollTop=0
+}
+function closeModal(){pop.close()}
+$('#close').onclick=closeModal
+pop.addEventListener('click',e=>{if(e.target===pop){const b=pop.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeModal()}})
+$('#full').onclick=async()=>{
+ try{
+ if(document.fullscreenElement)await document.exitFullscreen()
+ else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()
+ else throw Error()
+ }catch{modal('全屏查看','<p>此浏览器不支持网页全屏。可在桌面浏览器中按 F11，也可以放大浏览器窗口。</p>')}
+}
+document.addEventListener('fullscreenchange',()=>{
+ const full=$('#full');full.innerHTML=icon(document.fullscreenElement?'collapse':'expand');full.title=document.fullscreenElement?'退出全屏':'全屏查看';full.setAttribute('aria-label',full.title);draw()
+})
+const cases=[
+ ['办公家具采购','采购数量（套）','单套限价（元）',120,1800,'按数量和单价估算预算，生成采购公告提纲。'],
+ ['园区设备运维服务','要求响应时间（小时）','承诺响应时间（小时）',4,6,'比较服务时限，检查投标承诺是否满足要求。'],
+ ['配电变压器采购','甲方报价（万元）','乙方报价（万元）',92,96,'教学规则：价格分 40 分，按最低有效报价与本单位报价的比值计算。专业分预设甲 51、乙 54，满分 60。'],
+ ['办公楼修缮工程','价格权重（%）','技术权重（%）',40,45,'本例只有两个评分项，合计应为 100%。权重有误时跳过检索和业务分支，修正后进入招标编制。']
+]
+function setup(j,manual=false){
+ modal(icon('run')+'运行演示','<form id="inputs"><p>选择一个教学案例，调整参数后查看实际经过的节点。</p><label>案例<select id="scenario">'+cases.map((v,i)=>'<option value="'+i+'">'+branches[i]+' · '+v[0]+'</option>').join('')+'</select></label><div id="fields"></div><p class="hint">本地模拟，不调用 Coze 或消耗模型额度。</p><div class="actions"><button type="button" id="cancel" class="secondary">取消</button><button type="submit" class="primary">'+icon('run')+''+(manual?'单步启动':'开始演示')+'</button></div></form>')
+ const sel=$('#scenario');sel.value=j
+ function fields(){
+ const k=+sel.value,v=cases[k]
+ $('#fields').innerHTML='<div class="line">'+[0,1].map(i=>'<label>'+v[1+i]+'<input required type="number" min="'+(k===3?'0':k===0&&!i?'1':'0.01')+'" max="'+(k===3?100:1000000)+'" step="'+(k===0&&!i?1:0.01)+'" id="val'+i+'" value="'+v[i+3]+'"></label>').join('')+'</div><p class="quote">'+v[5]+'</p>'
+ }
+ fields();sel.onchange=fields;$('#cancel').onclick=closeModal
+ $('#inputs').onsubmit=e=>{e.preventDefault();const k=+sel.value,a=+$('#val0').value,b=+$('#val1').value;closeModal();begin(k,a,b,manual)}
+}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-demo]');if(el)setup(+el.dataset.demo)})
+;['block','skip','direct'].forEach(id=>$('#'+id).onclick=()=>setup(3))
+function begin(k,a,b,manual=false){
+ clearTimeout(timer)
+ expanded.clear()
+ $('#side').scrollTop=0
+ const c=cases[k],sum=Math.round((a+b)*100)/100,j=k===3&&sum===100?0:k
+ const seq=j===3?[0,1,2,3,5,15,16]:[0,1,2,3,4,5,6+j*3,7+j*3,8+j*3,15,16]
+ const time=fmtTime()
+ let result,steps
+ if(k===0){
+ const total=(a*b).toLocaleString('zh-CN',{maximumFractionDigits:2})
+ steps=['检查采购清单和验收条件','识别数量 '+a+' 套，单套限价 '+b+' 元','估算预算上限 '+total+' 元']
+ result='公告提纲｜'+c[0]+'\n采购规模：'+a+' 套，单套限价 '+b+' 元。\n预算上限：'+total+' 元。\n待补充：交货地点、技术规格、验收标准及报名期限。'
+ }else if(k===1){
+ const ok=b<=a,delta=Math.abs(a-b).toFixed(2)
+ steps=['比对所需时限和投标承诺',ok?'响应时限符合要求':'承诺比要求慢 '+delta+' 小时','案例未提供图片，跳过视觉核验']
+ result='响应核对｜'+c[0]+'\n要求 '+a+' 小时内响应，投标人承诺 '+b+' 小时内响应。\n'+(ok?'该项满足时限要求。请补充服务保障措施及证明。':'超过要求 '+delta+' 小时。请核实人员与排班能力，再决定能否调整承诺。')+'\n未提供图片，未做图文核验。'
+ }else if(k===2){
+ const price=x=>Math.round(Math.min(a,b)/x*4000)/100,sa=+(price(a)+51).toFixed(2),sb=+(price(b)+54).toFixed(2)
+ steps=['两份模拟报价均按有效处理','甲 '+sa+' 分，乙 '+sb+' 分','核对人工专业分和报价有效性']
+ result='计分复核｜'+c[0]+'\n基准价：'+Math.min(a,b)+' 万元。\n价格分 = 40 × 基准价 ÷ 报价，保留两位小数。\n甲：'+price(a)+' + 51 = '+sa+' 分\n乙：'+price(b)+' + 54 = '+sb+' 分\n'+(sa===sb?'综合分相同，转人工复核。':(sa>sb?'甲':'乙')+'的模拟综合分较高。')+'\n须人工复核有效性和专业分，本例不作中标决定。'
+ }else{
+ steps=['核验评分权重合计','识别工程项目的评分设置','生成评分条款提纲']
+ result='评分权重合计 '+sum+'%。\n'+(j===3?'校验未通过。请调整两项权重，使总和等于 100%。本次跳过检索及三条业务分支。':'校验通过。拟按价格 '+a+'%、技术 '+b+'% 编制评分条款。请补充工程量清单、评分细则及验收条件。')
+ }
+ const msg=[c[0],time,j===3?'权重合计 '+sum+'%，校验未通过':'项目校验通过',j===3?'跳过知识库检索':'允许进入检索',...(j===3?['跳过业务分支']:['模拟匹配通用招投标复核手册','进入'+branches[j],...steps]),'整理演示结果与待核事项','演示结束']
+ const text=['BidMind · 本地教学演示',time,c[0]+' / '+branches[j],c[1]+'：'+a,c[2]+'：'+b,'',result,'','演示路径',seq.map(n=>titles[n]).join(' → '),'','本地简化规则演示，未调用 Coze，不作为实际业务结论。'].join('\n')
+ state={k,j,a,b,time,seq,msg,text,result,at:0,playing:!manual,times:[stamp()]}
+ paint();schedule()
+}
+function report(){
+ const {k,j,text}=state
+ modal(icon('end')+'演示结果 · '+branches[j],'<pre></pre><div class="actions"><button class="quiet left" id="finish">结束演示</button><button class="secondary" id="again">重新演示</button><button class="primary" id="download">'+icon('download')+'下载结果</button></div>')
+ $('#content pre').textContent=text
+ $('#finish').onclick=()=>{closeModal();reset()};$('#again').onclick=()=>setup(k)
+ $('#download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/plain;charset=utf-8'}));a.download='BidMind-'+branches[j]+'-演示结果.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+}
+
+const groups=['项目接入','检索与分流',...branches.slice(0,3),'成果交付'],groupCodes=['01','02','03 A','03 B','03 C','04']
+const ids=g=>[3*g,3*g+1,...(g===5?[]:[3*g+2])]
+const group=n=>Math.floor(n/3)
+const code=n=>n>=6&&n<15?info[n][0].slice(0,2):'N'+String(n+1).padStart(2,'0')
+const forward=[[1],[2],[3],[4,5],[5],[6,9,12,15],[7],[8],[15],[10],[11],[15],[13],[14],[15],[16],[]]
+const example=[
+'文本说明项目、角色和阶段。原工作流可选传图片或文档，本页使用两项数字作为演示输入。',
+'按北京时间为报告标注时间。演示取本机时钟。',
+'检查参数并识别业务阶段。如果两项评分权重之和不等于 100%，记录阻断原因。',
+'读取校验结论。通过后查找参考规则，未通过则跳过检索。',
+'根据业务阶段匹配复核手册。演示只显示示例章节，不读取远程资料。',
+'结合角色和当前阶段选择 A、B、C 之一。校验阻断时直接进入成果复核。',
+'检查采购范围、技术要求和验收条款，把缺少的内容单独列出。',
+'提取清单中的数量、单价与交付条件，区分明确要求和待补信息。',
+'按数量和限价计算预算上限，并把缺失的交货、验收信息列入公告提纲。',
+'对照招标要求与投标承诺，检查时限差额。响应时间越短，表示服务越快。',
+'将差额换成可执行的核查建议，提醒投标人确认履约能力。',
+'比对图片中可见的内容和投标表述。本例未提供图片，记录未做图文核验。',
+'用两家模拟报价中的较低值计算价格分，再加上人工专业分。',
+'对比两家的价格分和专业分，解释总分差异。评分相同需人工复核。',
+'核查有效报价和专业分的依据，并提示人工保留评分记录。',
+'合并业务结果及待办事项。如果前面发生阻断，只返回具体原因和调整建议。',
+'将报告和状态交付给页面，供查看或导出。']
+const statusText={idle:'等待',play:'执行中',done:'已完成',skip:'已跳过',block:'已阻断'}
+const expanded=new Set()
+let historyList=[],storageOK=true
+const storeKey='BidMind.PC.local.v2'
+try{const old=JSON.parse(localStorage.getItem(storeKey)||'[]');historyList=old.filter(x=>typeof x.text==='string'&&Number.isInteger(x.k)&&cases[x.k]&&typeof x.time==='string'&&typeof x.a==='number'&&typeof x.b==='number').slice(0,10)}catch{storageOK=false}
+function save(){
+ const {k,a,b,time,text}=state
+ historyList.unshift({k,a,b,time,text});historyList.length=Math.min(historyList.length,10)
+ try{localStorage.setItem(storeKey,JSON.stringify(historyList))}catch{storageOK=false}
+ $('#count').textContent=historyList.length
+}
+const current=()=>state?.seq[state.at]
+const ended=()=>current()===16
+const completed=()=>state?state.at+Number(ended()):0
+function status(n){
+ if(!state)return 'idle'
+ const i=state.seq.indexOf(n)
+ if(i===-1)return (n===4?state.at>=3:state.at>=state.seq.indexOf(5))?'skip':'idle'
+ if(i===state.at&&!ended())return 'play'
+ if(i<state.at||ended())return n===2&&state.j===3?'block':'done'
+ return 'idle'
+}
+function label(n){let s=status(n);return s==='play'&&!state.playing?'暂停中':statusText[s]}
+function reason(n){
+ if(state.j===3)return '评分权重合计 '+ +(state.a+state.b).toFixed(2)+'%，未达到合计 100% 的要求。校验后直接复核。'
+ return '当前案例进入“'+branches[state.j]+'”，本次无需执行“'+groups[group(n)]+'”。'
+}
+function nodeData(n){
+ const {a,b,j,k,time,seq,msg,result}=state,v=cases[k],q=v[1]+' = '+a+'，'+v[2]+' = '+b
+ const score=x=>Math.round(Math.min(a,b)/x*4000)/100
+ const refs=['BM01 · 招标编制','BM02 · 投标响应','BM04 · 评标复核','跳过检索'][j]
+ const r=branches[j],ok=j!==3
+ const rows=[
+ [v[0]+' · '+q,'已接收'+v[0]+'的两项案例参数。'],
+ ['时区 UTC+8',time+'（北京时间）'],
+ [q,ok?'校验通过，拟进入'+r+'。':'评分权重合计 '+ +(a+b).toFixed(2)+'%，应为 100%。'],
+ [ok?'校验通过':'校验阻断',ok?'允许匹配知识库章节。':'跳过知识库，将阻断信息送至分流节点。'],
+ [v[0]+' · '+r,'本地模拟匹配 '+refs+'。'],
+ [ok?role[j]+' · '+refs:'收到阻断标记',ok?'执行 '+groupCodes[j+2]+' '+r:'跳过三条业务分支，转到复核与成果汇总。'],
+ [q,k===3?'权重合计 100%，待补工程量清单。':'已提供数量和限价，缺少验收标准与交货地点。'],
+ [v[0]+' · '+q,k===3?'拟按价格 '+a+'%、技术 '+b+'% 评分。':'需求 '+a+' 套，单套限价 '+b+' 元。'],
+ [q,result],
+ [q,'承诺时限与要求之差为 '+ +(b-a).toFixed(2)+' 小时。'+(b>a?'存在偏差。':'时限符合要求。')],
+ ['要求 '+a+' 小时，承诺 '+b+' 小时。',b>a?'超出 '+ +(b-a).toFixed(2)+' 小时，需核实人员与排班能力。':'时限已满足，待补服务保障证明。'],
+ ['图片为空 · 响应时限 '+b+' 小时','未做视觉核验，不能判断图片与文字是否一致。'],
+ [q+'；专业分甲 51、乙 54。','价格分甲 '+score(a)+'、乙 '+score(b)+'，综合分甲 '+ +(score(a)+51).toFixed(2)+'、乙 '+ +(score(b)+54).toFixed(2)+'。'],
+ ['价格分按 40 × 最低有效报价 ÷ 本单位报价计算。',result],
+ ['两家模拟有效报价与人工专业分','人工复核有效性和专业分依据，保留原始记录。'],
+ [r+' · '+time,result],
+ ['报告正文与模拟状态',ok?'教学报告已生成，可以下载。':'阻断提示已生成，可以查看调整建议。']]
+ return rows[n]
+}
+function short(n){
+ if(status(n)==='skip')return reason(n)
+ if(!state||status(n)==='idle')return example[n]
+ return state.msg[state.seq.indexOf(n)]
+}
+function linkNode(n){return '<button data-open="'+n+'">'+code(n)+' · '+titles[n]+'</button>'}
+const samples=[
+ ['办公家具采购，120 套，单套限价 1,800 元。','整理项目名称、采购数量与限价，交给时间和校验节点。'],
+ ['时区 UTC+8','以北京时间记录本次演示时间，供报告引用。'],
+ ['价格权重 40%，技术权重 45%。','两项合计 85%，还差 15 个百分点，标记为阻断。'],
+ ['收到“阻断”标记。','跳过知识库检索，转入角色与阶段分流。'],
+ ['采购编制、办公家具、验收。','示例章节 BM01 · 招标编制。应回到项目材料确认验收要求。'],
+ ['投标人，提交响应材料。','选择 B 分支，先核查投标材料。'],
+ ['家具清单写明数量和限价，没有验收指标。','缺少验收标准，起草时保留待补标记。'],
+ ['采购 120 套，单套限价 1,800 元。','提取数量和单价，交货地点待确认。'],
+ ['120 套 × 1,800 元。','预算上限 216,000 元，提纲保留交货地点和验收标准待补项。'],
+ ['要求 4 小时内响应，承诺 6 小时响应。','超出要求 2 小时，标记为明确偏差。'],
+ ['承诺比要求慢 2 小时。','核查排班和服务能力后再决定是否调整承诺。'],
+ ['服务材料仅含文字，无图片。','记录未做视觉核验，不能推断图文一致。'],
+ ['报价 92、96 万元，专业分 51、54。','价格分为 40、38.33，综合分分别为 91、92.33。'],
+ ['甲综合分 91，乙综合分 92.33。','乙价格分低 1.67 分，专业分高 3 分，综合分高 1.33 分。'],
+ ['评分记录与有效报价清单。','复核有效性依据，保存专业分明细及人工复核记录。'],
+ ['收到评分权重合计 85% 的阻断原因。','只汇总阻断原因与修正建议，不生成业务结论。'],
+ ['成果汇总与状态标记。','页面提供演示报告，可下载 TXT 文本。']
+]
+function detail(n,tab=0){
+ if(state?.playing)pause()
+ const d=info[n],s=status(n),g=group(n)
+ const prev=forward.map((arr,i)=>arr.includes(n)?i:-1).filter(i=>i>=0),next=forward[n]
+ let body=''
+ if(tab===0){
+ body='<div class="quote">'+d[5]+'</div><h3>节点职责</h3><p>'+d[3]+'</p><h3>本地演示逻辑</h3><p>'+example[n]+'</p><h3>需要注意</h3><p>'+d[4]+'</p>'
+ body+='<h3>上游节点</h3><div class="nodeLinks">'+(prev.map(linkNode).join('')||'用户输入')+'</div><h3>下游节点</h3><div class="nodeLinks">'+(next.map(linkNode).join('')||'返回报告')+'</div>'
+ if(n===3||n===5)body+='<h3>选路条件</h3><p>'+(n===3?'通过 → 知识库检索。阻断 → 跳过检索，直接分流。':'招标人编制 → A0。投标人响应 → B0。开标后复核 → C0。阻断 → N16。')+'</p>'
+ }else if(tab===1){
+ const pair=['play','done','block'].includes(s)?nodeData(n):null
+ body='<h3>原工作流字段</h3><p><code>'+d[2]+'</code></p><h3>本次演示数据</h3>'
+ body+=pair?'<details open><summary>输入</summary><pre>'+pair[0]+'</pre></details><details open><summary>'+(s==='play'?'预计输出':'输出')+'</summary><pre>'+pair[1]+'</pre></details><p class="hint">内容来自本地简化规则，未向 Coze 发送数据。</p>':'<div class="quote">'+(s==='skip'?reason(n):'本节点尚未执行，暂无本次输入和输出。')+'</div>'
+ if(!pair)body+='<h3>教学示例</h3><details open><summary>示例输入</summary><p>'+samples[n][0]+'</p></details><details open><summary>示例输出</summary><p>'+samples[n][1]+'</p></details>'
+ }else{
+ body='<h3>本次执行记录</h3>'
+ if(!state)body+='<p>尚未开始演示。启动后将在这里记录进入时间和执行路径。</p>'
+ else{
+ const i=state.seq.indexOf(n)
+ body+='<p>'+cases[state.k][0]+' · '+branches[state.j]+'</p><div class="quote">'+(s==='skip'?reason(n):s==='idle'?'尚未进入此节点。':state.times[i]+' 进入第 '+(i+1)+' 步。'+short(n)+(state.times[i+1]?' 下一步在 '+state.times[i+1]+' 开始。':''))+'</div>'
+ if(i>=0){body+='<h3>本次路径</h3><div class="nodeLinks">'+(i?linkNode(state.seq[i-1]):'输入')+' → '+code(n)+' → '+(i+1<state.seq.length?linkNode(state.seq[i+1]):'交付')+'</div>'}
+ body+='<h3>已到达的节点</h3>'+logHTML(true)
+ }
+ }
+ const related=g>1&&g<5?g-2:state?.k??0
+ modal(badge(n)+titles[n],'<div class="statusLabel status-'+s+'"><span class="stateDot"></span>'+code(n)+'　'+groups[g]+' · '+d[1]+'<b>'+label(n)+'</b></div><div class="tabs">'+['节点说明','输入输出','执行记录'].map((x,i)=>'<button class="'+(i===tab?'chosen':'')+'" data-tab="'+i+'">'+x+'</button>').join('')+'</div>'+body+'<div class="actions"><button class="square" id="prev" aria-label="上一个节点" '+(n===0?'disabled':'')+'>'+icon('left')+'</button><button class="square left" id="next" aria-label="下一个节点" '+(n===16?'disabled':'')+'>'+icon('right')+'</button><button class="primary" id="nodeRun">'+icon('run')+(state&&!ended()?'继续演示':'选择案例')+'</button></div>',true)
+ all('[data-tab]').forEach(el=>el.onclick=()=>detail(n,+el.dataset.tab))
+ $('#prev').onclick=()=>detail(n-1);$('#next').onclick=()=>detail(n+1)
+ $('#nodeRun').onclick=()=>{if(state&&!ended()){closeModal();play()}else setup(related)}
+}
+all('[data-node]').forEach(el=>el.onclick=()=>detail(+el.dataset.node))
+document.addEventListener('click',e=>{
+ const target=e.target.closest('[data-open]')
+ if(target)detail(+target.dataset.open,+(target.dataset.view||0))
+})
+function logHTML(full=false){
+ if(!state)return '<div class="empty">'+icon('clock')+'<span>等待演示启动。运行后可在这里查看各节点的处理结果。</span></div>'
+ const records=state.seq.slice(0,state.at+1).map((n,i)=>'<button class="'+(full?'flowstep':'logrow')+'" data-open="'+n+'" data-view="1"><time>'+state.times[i]+'</time>'+(full?'<span><b>'+titles[n]+' · '+label(n)+'</b><small>'+short(n)+'</small></span>'+icon('right'):'<span>'+titles[n]+'</span><small>'+label(n)+'</small>')+'</button>')
+ return full?records.join(''):records.reverse().join('')
+}
+function tree(){
+ $('#tree').innerHTML=groups.map((name,g)=>{
+ const ns=ids(g),isHere=state&&!ended()&&group(current())===g
+ const skipped=ns.filter(n=>status(n)==='skip').length,done=ns.filter(n=>['done','block'].includes(status(n))).length
+ const warn=ns.some(n=>status(n)==='block'),open=expanded.has(g)
+ const text=warn?'已阻断':skipped===ns.length?'跳过':isHere?label(current()):done+skipped===ns.length?'完成':done+'/'+(ns.length-skipped)
+ return '<button data-group="'+g+'" aria-expanded="'+open+'" class="treeRow '+(isHere?'here':warn?'warn':done?'ok':'')+'"><b>'+groupCodes[g]+'</b>'+name+'<small>'+text+'</small>'+icon('right')+'</button>'+(open?ns.map(n=>'<button class="treeChild status-'+status(n)+(status(n)==='play'?' here':'')+'" data-open="'+n+'"><span class="stateDot"></span>'+titles[n]+'<small>'+label(n)+'</small></button>').join(''):'')
+ }).join('')
+}
+$('#tree').onclick=e=>{
+ const row=e.target.closest('[data-group]');if(!row)return
+ const g=+row.dataset.group,wasOpen=expanded.has(g);expanded.clear();if(!wasOpen)expanded.add(g)
+ tree();$('#tree [data-group="'+g+'"]').focus({preventScroll:true})
+}
+$('#logs').onclick=()=>modal(icon('pulse')+'执行日志',logHTML(true),true)
+$('#records').onclick=()=>{
+ modal(icon('history')+'历史记录','<p class="hint">'+(storageOK?'本浏览器最多保留 10 次完成的本地演示。':'浏览器存储不可用，仅在当前页面保存记录。')+'</p><div id="runs"></div>')
+ if(!historyList.length)$('#runs').innerHTML='<div class="quote">暂无已完成的演示。</div>'
+ historyList.forEach(x=>{
+ const btn=document.createElement('button');btn.className='flowstep';btn.innerHTML='<div><b></b><small></small></div>'+icon('right')
+ btn.querySelector('b').textContent=cases[x.k][0];btn.querySelector('small').textContent=x.time
+ btn.onclick=()=>{modal(icon('history')+'历史报告','<pre></pre><div class="actions"><button id="back" class="secondary left">返回</button><button id="replay" class="primary">按原参数重演</button></div>');$('#content pre').textContent=x.text;$('#back').onclick=()=>$('#records').click();$('#replay').onclick=()=>{closeModal();begin(x.k,x.a,x.b)}}
+ $('#runs').append(btn)
+ })
+}
+$('#fold').onclick=()=>{
+ const f=$('.desk').classList.toggle('folded')
+ $('#fold').title=f?'展开导航':'收起导航';$('#fold').setAttribute('aria-label',$('#fold').title);draw()
+}
+$('#help').onclick=()=>modal(icon('book')+'使用说明','<h3>选择演示项目</h3><p>点击“运行演示”选择案例并修改参数。也可点击画布上的角色或橙色阻断标签，进入对应案例。</p><h3>跟着左侧进度讲解</h3><p>展开流程导航查看各节点状态。每次只执行一条业务分支，常规路径为 11 步，阻断路径为 7 步。右下角可以调速或单步执行。</p><h3>查看处理细节</h3><p>点击节点或日志，演示会暂停。可查看职责、上下游、本次输入输出和时间记录。点击继续演示恢复。</p><h3>回顾结果</h3><p>完成后点击查看报告，可下载 TXT。历史记录保存在当前浏览器，最多 10 条。</p><div class="quote">仅用于本地教学，使用虚构示例和简化计算。不会调用 Coze 或远程知识库。</div>')
+function reset(){clearTimeout(timer);state=null;expanded.clear();paint()}
+function schedule(){
+ clearTimeout(timer)
+ if(state?.playing)timer=setTimeout(()=>advance(true),2400/Number($('#speed').value))
+}
+function stamp(){return new Date().toLocaleTimeString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'})}
+function advance(keep=false,fast=false){
+ if(!state||ended())return
+ clearTimeout(timer)
+ do{state.at++;state.times.push(stamp())}while(fast&&!ended())
+ state.playing=keep&&!ended()
+ if(ended())save()
+ paint();schedule()
+}
+function pause(){if(state&&!ended()){clearTimeout(timer);state.playing=false;paint()}}
+function play(){if(!state||ended())return;state.playing=true;paint();schedule()}
+$('#speed').onchange=schedule
+$('#step').onclick=()=>{if(!state||ended())setup(state?.k||0,true);else advance()}
+$('#demo').onclick=()=>{if(!state||ended())setup(state?.k||0);else if(state.playing)pause();else play()}
+function paint(){
+ const n=current(),end=ended(),active=state&&!end,playing=state?.playing
+ const total=state?state.seq.length:11,done=completed()
+ const health=$('#health')
+ health.className=end?(state.j===3?'warn':'finished'):playing?'playing':''
+ health.textContent=!state?'等待启动':end?(state.j===3?'已阻断':'已完成'):playing?'执行中':'已暂停'
+ const head=!state?'选择案例，启动演示':end?(state.j===3?'校验未通过':'成果已生成'):titles[n]
+ const desc=!state?'选择一个招投标案例，逐步查看每个节点的处理过程和结果。':end?(state.j===3?'评分权重合计 '+ +(state.a+state.b).toFixed(2)+'%，请调整至 100% 后重新演示。':cases[state.k][0]+'已完成'+branches[state.j]+'演示，可查看报告和节点记录。'):n===2&&state.j===3?'两项权重合计 '+ +(state.a+state.b).toFixed(2)+'%，未通过校验。下一步将跳过检索。':n===5&&state.j===3?'当前任务已阻断，跳过全部业务分支，转入复核与成果汇总。':n===12?'按 '+Math.min(state.a,state.b)+' 万元的基准价计算价格分，再加上两家单位的专业分。':n===15?(state.j===3?'整理阻断原因与调整建议，不生成业务结论。':'汇总'+branches[state.j]+'的处理结果，整理待核事项。'):short(n)+'。'+example[n].split('。')[0]+'。'
+ $('#focus').innerHTML='<h3>'+head+'</h3><p>'+desc+'</p><div class="railInfo"><span>'+(!state?'执行进度':end?'本次进度':groupCodes[group(n)]+' · '+groups[group(n)])+'</span><b>'+(!state?'0%':end?total+' / '+total+' 步':'第 '+(state.at+1)+' / '+total+' 步')+'</b></div>'
+ $('#rail').style.width=(done/total*100)+'%'
+ $('#demo').innerHTML=icon(playing?'pause':'run')+(!state?'运行演示':end?'重新演示':playing?'暂停演示':'继续演示')
+ $('#step').disabled=end
+ $('#live').textContent=!state?'':end?branches[state.j]+' · '+health.textContent:'第 '+(state.at+1)+' / '+total+' 步 · '+titles[n]
+ const controls=$('#actions')
+ controls.innerHTML=!state?'<button class="casePick" data-demo="0">'+icon('sliders')+'选择演示案例'+icon('right')+'</button>':end?'<button id="view">'+icon('end')+'查看报告</button><button id="clear">重置</button>':'<button id="inspect">'+icon('book')+'当前详情</button><button id="fast">'+icon('next')+'跳至结果</button><button id="clear" aria-label="结束演示" title="结束演示" style="flex:0 0 33px">'+icon('close')+'</button>'
+ if(state)$('#clear').onclick=reset
+ if(active){$('#inspect').onclick=()=>detail(n,1);$('#fast').onclick=()=>advance(false,true)}
+ if(end)$('#view').onclick=report
+ all('.node').forEach((el,i)=>{
+  const s=status(i)
+  el.className='node status-'+s+(s==='play'?' active':s==='done'?' done':'')
+  if(!el.querySelector('.stateDot'))el.insertAdjacentHTML('beforeend','<span class="stateDot"></span>')
+  el.title=code(i)+' · '+label(i)+' · 点击查看详情'
+ })
+ tree();$('#events').innerHTML=logHTML();$('#events').scrollTop=0
+ $('#count').textContent=historyList.length
+ draw()
+}
+paint()
+
+</script>
+</body>
+</html>
